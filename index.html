@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Uang Harian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e2e8f0;
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .container {
+            background: rgba(26, 32, 44, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+            max-width: 1000px;
+            width: 100%;
+            padding: 2.5rem 3rem;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        h1, h2 {
+            font-weight: 600;
+            color: #cbd5e0;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #63b3ed;
+            padding-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+        input[type="date"],
+        input[type="number"],
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            border: 1.5px solid #4a5568;
+            background: #2d3748;
+            font-size: 1rem;
+            color: #e2e8f0;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #63b3ed;
+            box-shadow: 0 0 8px rgba(99, 179, 237, 0.7);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        button {
+            background: #3182ce;
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        button:hover {
+            background: #2c5282;
+        }
+        #darkModeToggle {
+            background: transparent;
+            color: #63b3ed;
+            border: 2px solid #63b3ed;
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            float: right;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+        #darkModeToggle:hover {
+            background: #63b3ed;
+            color: #1a1a2e;
+        }
+        .finance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .income-section, .expense-section {
+            background: rgba(45, 55, 72, 0.8);
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        .receipt-section {
+            grid-column: span 2;
+            background: rgba(45, 55, 72, 0.8);
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        @media (max-width: 768px) {
+            .finance-grid {
+                grid-template-columns: 1fr;
+            }
+            .receipt-section {
+                grid-column: span 1;
+            }
+            #darkModeToggle {
+                float: none;
+                display: block;
+                margin: 0 auto 1.5rem auto;
+            }
+            .container {
+                padding: 1.5rem 2rem;
+            }
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.75rem;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+        thead th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: #cbd5e0;
+            background: rgba(26, 32, 44, 0.8);
+            border-radius: 8px 8px 0 0;
+        }
+        tbody tr {
+            background: rgba(74, 85, 104, 0.8);
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.3s;
+        }
+        tbody tr:hover {
+            background: rgba(113, 128, 150, 0.8);
+        }
+        tbody td {
+            padding: 0.75rem 1rem;
+            vertical-align: middle;
+        }
+        .thumbnail {
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s;
+        }
+        .thumbnail:hover {
+            transform: scale(1.1);
+        }
+        .custom-file-upload {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            background: #4a5568;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #e2e8f0;
+            border: 1.5px solid #718096;
+            transition: background-color 0.3s;
+        }
+        .custom-file-upload:hover {
+            background: #63b3ed;
+            border-color: #2b6cb0;
+            color: #1a1a2e;
+        }
+        #receiptPreview {
+            margin-top: 0.75rem;
+            border-radius: 8px;
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: contain;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .actions button {
+            flex: 1 1 140px;
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-content {
+            position: relative;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.8);
+            background: rgba(26, 32, 44, 0.95);
+            animation: fadeInScale 0.3s ease forwards;
+        }
+        @keyframes fadeInScale {
+            0% {opacity: 0; transform: scale(0.9);}
+            100% {opacity: 1; transform: scale(1);}
+        }
+        #closeModal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #63b3ed;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.3s;
+        }
+        #closeModal:hover {
+            color: #4c51bf;
+        }
+        #modalImage {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        /* Ringkasan */
+        .summary-item {
+            background: rgba(45, 55, 72, 0.8);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Manajemen Uang Harian</h1>
+        
+        <!-- Dark Mode Toggle -->
+        <button id="darkModeToggle">Light Mode</button>
+        
+        <!-- Form Input Data -->
+        <div class="income-section mb-6">
+            <h2>Input Data Harian</h2>
+            <form id="financeForm">
+                <label for="date">Tanggal</label>
+                <input type="date" id="date" required class="mb-3">
+                
+                <div class="finance-grid">
+                    <div class="income-section">
+                        <h3 style="color: #68d391; margin-bottom: 1rem;">Pemasukan</h3>
+                        <label for="income">Nominal</label>
+                        <input type="number" id="income" placeholder="Nominal" class="mb-2">
+                        <label for="incomeSource">Sumber</label>
+                        <input type="text" id="incomeSource" placeholder="Sumber">
+                    </div>
+                    <div class="expense-section">
+                        <h3 style="color: #fc8181; margin-bottom: 1rem;">Pengeluaran</h3>
+                        <label for="expense">Nominal</label>
+                        <input type="number" id="expense" placeholder="Nominal" class="mb-2">
+                        <label for="expenseType">Jenis</label>
+                        <input type="text" id="expenseType" placeholder="Jenis" class="mb-2">
+                        <label for="expenseDesc">Keterangan</label>
+                        <textarea id="expenseDesc" placeholder="Keterangan"></textarea>
+                    </div>
+                    <div class="receipt-section">
+                        <label>Foto Nota (Kamera)</label>
+                        <label for="receiptFile" class="custom-file-upload">Pilih File</label>
+                        <input type="file" id="receiptFile" accept="image/*" capture="environment">
+                        <img id="receiptPreview" alt="Preview foto nota yang akan diupload" class="hidden">
+                    </div>
+                </div>
+                <button type="submit" class="mt-6 w-full">Simpan Data</button>
+            </form>
+        </div>
+        
+        <!-- Filter dan Pencarian -->
+        <div class="income-section mb-6">
+            <h2>Pencarian & Filter</h2>
+            <input type="text" id="search" placeholder="Cari berdasarkan jenis, keterangan, sumber..." class="w-full p-2 mb-4">
+            <div class="flex space-x-2">
+                <label>Filter Tanggal dari: <input type="date" id="filterStart"></label>
+                <label>sampai: <input type="date" id="filterEnd"></label>
+                <button id="filterBtn">Filter</button>
+                <button id="clearFilterBtn">Hapus Filter</button>
+            </div>
+        </div>
+        
+        <!-- Total dan Saldo -->
+        <div class="income-section mb-6">
+            <h2>Ringkasan</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="summary-item">
+                    <h3>Total Pemasukan</h3>
+                    <p id="totalIncome">Rp 0</p>
+                </div>
+                <div class="summary-item">
+                    <h3>Total Pengeluaran</h3>
+                    <p id="totalExpense">Rp 0</p>
+                </div>
+                <div class="summary-item">
+                    <h3>Saldo</h3>
+                    <p id="balance">Rp 0</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Table Data -->
+        <div class="income-section mb-6">
+            <h2>Data Harian</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Pemasukan</th>
+                        <th>Pengeluaran</th>
+                        <th>Nota</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="financeTable"></tbody>
+            </table>
+            
+            <!-- Actions -->
+            <div class="actions">
+                <button id="exportCSV">Export CSV</button>
+                <button id="resetData">Reset Data</button>
+                <button id="dailyReminder">Notifikasi Pengingat</button>
+            </div>
+        </div>
+        
+        <!-- Grafik -->
+        <div class="income-section">
+            <h2>Grafik Pemasukan vs Pengeluaran</h2>
+            <canvas id="financeChart"></canvas>
+        </div>
+        
+        <!-- Modal untuk Thumbnail Nota -->
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <span id="closeModal">&times;</span>
+                <img id="modalImage" src="" alt="Thumbnail nota yang diperbesar untuk tampilan detil">
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Data Storage
+        let finances = JSON.parse(localStorage.getItem('finances')) || [];
+        
+        // Dark Mode Toggle (sekarang toggle light/dark, tapi default dark)
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+        darkModeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode'); // Misalnya toggle ke mode terang, tapi tetap gelap untuk kontrast
+            darkModeToggle.textContent = body.classList.contains('light-mode') ? 'Dark Mode' : 'Light Mode';
+        });
+        
+        // Preview Foto Nota
+        const receiptFile = document.getElementById('receiptFile');
+        const receiptPreview = document.getElementById('receiptPreview');
+        receiptFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    receiptPreview.src = reader.result;
+                    receiptPreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file); // Menyimpan sebagai data URL (base64) di localStorage
+            } else {
+                receiptPreview.classList.add('hidden');
+            }
+        });
+        
+        // Submit Form
+        const financeForm = document.getElementById('financeForm');
+        financeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                date: document.getElementById('date').value,
+                income: parseFloat(document.getElementById('income').value) || 0,
+                incomeSource: document.getElementById('incomeSource').value,
+                expense: parseFloat(document.getElementById('expense').value) || 0,
+                expenseType: document.getElementById('expenseType').value,
+                expenseDesc: document.getElementById('expenseDesc').value,
+                receipt: receiptPreview.src || null
+            };
+            finances.push(data);
+            localStorage.setItem('finances', JSON.stringify(finances));
+            financeForm.reset();
+            receiptPreview.src = '';
+            receiptPreview.classList.add('hidden');
+            renderTable();
+            updateTotals();
+            updateChart();
+        });
+        
+        // Render Table
+        function renderTable() {
+            const table = document.getElementById('financeTable');
+            table.innerHTML = '';
+            finances.forEach((item, index) => {
+                const row = `<tr>
+                    <td>${new Date(item.date).toLocaleDateString('id-ID')}</td>
+                    <td>${item.income ? `Rp ${item.income.toLocaleString('id-ID')} (${item.incomeSource})` : '-'}</td>
+                    <td>${item.expense ? `Rp ${item.expense.toLocaleString('id-ID')} (${item.expenseType}) - ${item.expenseDesc}` : '-'}</td>
+                    <td>${item.receipt ? `<img src="${item.receipt}" alt="Thumbnail foto nota dari tanggal ${item.date}" class="thumbnail" onclick="openModal('${item.receipt}')">` : 'Tidak ada'}</td>
+                    <td><button onclick="deleteItem(${index})">Hapus</button></td>
+                </tr>`;
+                table.innerHTML += row;
+            });
+        }
+        
+        // Delete Item
+        function deleteItem(index) {
+            finances.splice(index, 1);
+            localStorage.setItem('finances', JSON.stringify(finances));
+            renderTable();
+            updateTotals();
+            updateChart();
+        }
+        
+        // Search and Filter
+        const searchInput = document.getElementById('search');
+        const filterStart = document.getElementById('filterStart');
+        const filterEnd = document.getElementById('filterEnd');
+        const filterBtn = document.getElementById('filterBtn');
+        const clearFilterBtn = document.getElementById('clearFilterBtn');
+        
+        function applyFilter() {
+            let filtered = finances;
+            const query = searchInput.value.toLowerCase();
+            if (query) {
+                filtered = filtered.filter(item => 
+                    item.expenseType.toLowerCase().includes(query) || 
+                    item.expenseDesc.toLowerCase().includes(query) || 
+                    item.incomeSource.toLowerCase().includes(query)
+                );
+            }
+            if (filterStart.value && filterEnd.value) {
+                const start = new Date(filterStart.value);
+                const end = new Date(filterEnd.value);
+                filtered = filtered.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate >= start && itemDate <= end;
+                });
+            }
+            return filtered;
+        }
+        
+        filterBtn.addEventListener('click', () => {
+            const filtered = applyFilter();
+            renderFilteredTable(filtered);
+        });
+        
+        clearFilterBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            filterStart.value = '';
+            filterEnd.value = '';
+            renderTable();
+        });
+        
+        function renderFilteredTable(filtered) {
+            const table = document.getElementById('financeTable');
+            table.innerHTML = '';
+            filtered.forEach((item, index) => {
+                const row = `<tr>
+                    <td>${new Date(item.date).toLocaleDateString('id-ID')}</td>
+                    <td>${item.income ? `Rp ${item.income.toLocaleString('id-ID')} (${item.incomeSource})` : '-'}</td>
+                    <td>${item.expense ? `Rp ${item.expense.toLocaleString('id-ID')} (${item.expenseType}) - ${item.expenseDesc}` : '-'}</td>
+                    <td>${item.receipt ? `<img src="${item.receipt}" alt="Thumbnail foto nota dari tanggal ${item.date}" class="thumbnail" onclick="openModal('${item.receipt}')">` : 'Tidak ada'}</td>
+                    <td><button onclick="deleteItem(${finances.indexOf(item)})">Hapus</button></td>
+                </tr>`;
+                table.innerHTML += row;
+            });
+        }
+        
+        // Update Totals
+        function updateTotals() {
+            let totalIncome = 0, totalExpense = 0;
+            finances.forEach(item => {
+                totalIncome += item.income;
+                totalExpense += item.expense;
+            });
+            document.getElementById('totalIncome').textContent = `Rp ${totalIncome.toLocaleString('id-ID')}`;
+            document.getElementById('totalExpense').textContent = `Rp ${totalExpense.toLocaleString('id-ID')}`;
+            document.getElementById('balance').textContent = `Rp ${(totalIncome - totalExpense).toLocaleString('id-ID')}`;
+        }
+        
+        // Chart.js Grafik
+        let chartInstance;
+        function updateChart() {
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            
+            const labels = finances.map(item => new Date(item.date).toLocaleDateString('id-ID'));
+            const incomeData = finances.map(item => item.income);
+            const expenseData = finances.map(item => item.expense);
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pemasukan',
+                        data: incomeData,
+                        backgroundColor: 'rgba(104, 211, 145, 0.5)',
+                        borderColor: 'rgba(104, 211, 145, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Pengeluaran',
+                        data: expenseData,
+                        backgroundColor: 'rgba(252, 129, 129, 0.5)',
+                        borderColor: 'rgba(252, 129, 129, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Export CSV
+        document.getElementById('exportCSV').addEventListener('click', () => {
+            let csv = 'Tanggal,Pemasukan,Pemasukan Sumber,Pengeluaran,Jenis,Keterangan\n';
+            finances.forEach(item => {
+                csv += `${item.date},${item.income},${item.incomeSource},${item.expense},${item.expenseType},${item.expenseDesc}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data_keuangan.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+        
+        // Reset Data
+        document.getElementById('resetData').addEventListener('click', () => {
+            if (confirm('Apakah Anda yakin ingin reset semua data?')) {
+                finances = [];
+                localStorage.removeItem('finances');
+                renderTable();
+                updateTotals();
+                updateChart();
+            }
+        });
+        
+        // Daily Reminder
+        document.getElementById('dailyReminder').addEventListener('click', () => {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Pengingat Harian', {
+                    body: 'Jangan lupa input data keuangan hari ini!'
+                });
+            } else {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        new Notification('Pengingat Harian', {
+                            body: 'Jangan lupa input data keuangan hari ini!'
+                        });
+                    } else {
+                        alert('Izin notifikasi ditolak. Aktifkan notifikasi untuk fitur ini.');
+                    }
+                });
+            }
+        });
+        
+        // Modal for Image
+        function openModal(src) {
+            const modal = document.getElementById('modal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = src;
+            modal.style.display = 'flex';
+        }
+        
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('modal').style.display = 'none';
+        });
+        
+        window.onclick = (event) => {
+            if (event.target === document.getElementById('modal')) {
+                document.getElementById('modal').style.display = 'none';
+            }
+        };
+        
+        // Initialize
+        renderTable();
+        updateTotals();
+        updateChart();
+    </script>
+</body>
+</html>
+</content>
+</create_file>
